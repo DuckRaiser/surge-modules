@@ -1,0 +1,13 @@
+#!name=Home Soft-Router Auto-Suspend
+#!desc=连接家里软路由网关时自动挂起 Surge（交由 OpenWrt/OpenClash 接管），离开后自动恢复
+#!category=Network
+#!arguments=router_ip:192.168.100.1
+#!arguments-desc=家里软路由网关 IP（默认 192.168.100.1）。设备切入该网关所在网络时自动挂起 Surge，离开后自动恢复规则模式。
+
+# [INPUT]: 依赖 Surge 模块参数替换（{{{router_ip}}}）与 [SSID Setting] 子网网关匹配机制
+# [OUTPUT]: 提供按软路由网关 IP 自动挂起 Surge 的子网配置
+# [POS]: modules/ 下家庭软路由协同模块，消除 Surge 与家中 OpenWrt OpenClash 的双层 DNS 及代理冲突
+# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+
+[SSID Setting]
+ROUTER:{{{router_ip}}} suspend=true

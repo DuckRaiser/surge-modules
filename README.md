@@ -1,0 +1,28 @@
+# Surge Modules
+
+自用 Surge 远程模块集合，托管于 GitHub 供 Surge（iOS / macOS）直接订阅安装。
+
+## 模块列表
+
+### 1. Home Soft-Router Auto-Suspend
+
+- **文件**：`modules/home-soft-router-suspend.sgmodule`
+- **功能**：
+  1. 当设备接入指定软路由网关（默认 `192.168.100.1`）时自动 **挂起 Surge（`suspend=true`）**，将 DNS 与代理完全交还家中 OpenWrt / OpenClash，避免双层代理、海外 DoH 导致的国内 CDN 漂移及 `block-quic` 误杀。
+  2. 出门切换至蜂窝网络或其他 Wi-Fi 时自动恢复 Surge 规则模式。
+- **远程安装链接（GitHub Raw）**：
+
+```text
+https://raw.githubusercontent.com/DuckRaiser/surge-modules/main/modules/home-soft-router-suspend.sgmodule
+```
+
+## Surge 导入步骤
+
+1. 在 Surge（iOS / macOS）进入 **模块 → 安装新模块 → 从 URL 安装**，粘贴上方 Raw 链接。
+2. 启用模块后，如需修改网关 IP，点击该模块的 **参数** 调整 `router_ip`（默认 `192.168.100.1`）。
+3. 将 Surge 出站模式保持在 **规则模式**（以后回家/出门自动切换，无需手动点「直接连接」或「停止」）。
+
+## 注意事项
+
+- **触发时机**：`suspend=true` 在网络切换时生效。首次在家中 Wi-Fi 下启用模块后，开关一次手机 Wi-Fi（或切一次 5G 再回 Wi-Fi）即可看到 Surge 进入挂起态。
+- **兼容性**：切勿在主配置中同时启用 `include-all-networks=true`（或依赖它的 `include-apns`），否则 Surge 挂起后 iOS 会阻断流量。
