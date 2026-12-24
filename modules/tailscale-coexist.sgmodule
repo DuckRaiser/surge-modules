@@ -1,0 +1,25 @@
+#!name=Tailscale Coexist
+#!desc=放行 Tailscale 虚拟网段（100.64.0.0/10）与 UDP 3478/41641 直连打洞，官网/控制面/DERP 走代理防国内阻断，与 Home Soft-Router Auto-Suspend 零冲突互补
+#!category=Network
+#!arguments=proxy_group:Proxies
+#!arguments-desc=Tailscale 官网、控制面与 TCP DERP 使用的代理策略组名（默认 Proxies，需与当前主配置策略组名一致）。
+
+# [INPUT]: 依赖 Surge 增强模式 VIF 路由排除（tun-excluded-routes）、Real-IP 白名单与主配置代理策略组（{{{proxy_group}}}）
+# [OUTPUT]: 提供 Surge 与 Tailscale 共存时的路由排除、DNS 真实解析与控制面/数据面分层分流规则
+# [POS]: modules/ 下 Tailscale 共存模块，与 home-soft-router-suspend.sgmodule 正交互补（在家交软路由，离家由本模块保障组网与 P2P 直连）
+# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+
+[General]
+tun-excluded-routes = %APPEND% 100.64.0.0/10
+skip-proxy = %APPEND% 100.64.0.0/10, *.ts.net, *.tailscale.com, *.tailscale.io, *.tailscale.net
+always-real-ip = %APPEND% *.ts.net, *.tailscale.com, *.tailscale.io, *.tailscale.net
+
+[Rule]
+IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve
+DOMAIN-SUFFIX,ts.net,DIRECT
+DEST-PORT,41641,DIRECT
+DEST-PORT,3478,DIRECT
+DOMAIN-SUFFIX,tailscale.com,{{{proxy_group}}}
+DOMAIN-SUFFIX,tailscale.io,{{{proxy_group}}}
+DOMAIN-SUFFIX,tailscale.net,{{{proxy_group}}}
